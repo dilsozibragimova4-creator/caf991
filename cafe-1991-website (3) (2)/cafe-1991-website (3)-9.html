@@ -1,0 +1,203 @@
+<!DOCTYPE html><html><head><meta charset='utf-8'><title>Converted document</title></head><body>"use client"
+
+import { useState, useEffect, useRef } from "react"
+
+function useReveal() {
+  const ref  = useRef<HTMLDivElement>(null)
+  const [vis, setVis] = useState(false)
+  useEffect(() => {
+    const el = ref.current; if (!el) return
+    const obs = new IntersectionObserver(
+      ([e]) => { if (e.isIntersecting) { setVis(true); obs.disconnect() } },
+      { threshold: 0.08 }
+    )
+    obs.observe(el)
+    return () => obs.disconnect()
+  }, [])
+  return { ref, vis }
+}
+
+const INFO_CARDS = [
+  {
+    svg: (
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="M10 2a6 6 0 00-6 6c0 5.25 6 10 6 10s6-4.75 6-10a6 6 0 00-6-6z" />
+        <circle cx="10" cy="8" r="2.2" />
+      </svg>
+    ),
+    label: "Address",
+    value: "Amir Temur Avenue, 17\nTashkent, Uzbekistan",
+  },
+  {
+    svg: (
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="M3 3.5h4l1.5 4L6.5 9A11 11 0 0011 13.5l1.5-2 4 1.5v4A1.5 1.5 0 0115 18.5 15.5 15.5 0 011.5 5a1.5 1.5 0 011.5-1.5z" />
+      </svg>
+    ),
+    label: "Phone",
+    value: "+998 71 123 45 67\n+998 90 987 65 43",
+  },
+  {
+    svg: (
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <circle cx="10" cy="10" r="8" />
+        <path d="M10 5.5v4.8l3 2.2" />
+      </svg>
+    ),
+    label: "Opening Hours",
+    value: "Mon – Fri  08:00 – 22:00\nSat – Sun  09:00 – 23:00",
+  },
+  {
+    svg: (
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <rect x="2" y="3" width="16" height="14" rx="1.5" />
+        <path d="M2 7.5h16M6 3v4.5M14 3v4.5" />
+      </svg>
+    ),
+    label: "Reservations",
+    value: "Walk-ins welcome\nAdvance booking recommended\nfor weekends & groups",
+  },
+]
+
+export default function Location() {
+  const { ref, vis } = useReveal()
+
+  return (
+    <section id="location" style={{ background: "#F0E9DF", padding: "7rem 0" }}>
+      <div
+        ref={ref}
+        style={{ maxWidth: "1280px", margin: "0 auto", padding: "0 2.5rem" }}
+      >
+        {/* Header */}
+        <div
+          style={{
+            textAlign: "center",
+            marginBottom: "56px",
+            opacity:   vis ? 1 : 0,
+            transform: vis ? "translateY(0)" : "translateY(22px)",
+            transition: "opacity 0.7s ease, transform 0.7s ease",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "14px", marginBottom: "14px" }}>
+            <div style={{ height: "1px", width: "40px", background: "#C4955A" }} />
+            <span style={{ fontFamily: "'Inter',sans-serif", fontSize: "0.65rem", letterSpacing: "0.32em", textTransform: "uppercase", color: "#C4955A" }}>
+              Find Us
+            </span>
+            <div style={{ height: "1px", width: "40px", background: "#C4955A" }} />
+          </div>
+          <h2 style={{ fontFamily: "'Playfair Display',serif", fontSize: "clamp(2rem,5vw,3.25rem)", fontWeight: 700, color: "#1C110A" }}>
+            Our Location
+          </h2>
+        </div>
+
+        {/* Map + cards */}
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+            gap: "12px",
+            alignItems: "stretch",
+          }}
+        >
+          {/* Map */}
+          <div
+            style={{
+              gridColumn: "span 3",
+              minHeight: "400px",
+              overflow: "hidden",
+              borderRadius: "2px",
+              opacity:   vis ? 1 : 0,
+              transform: vis ? "translateX(0)" : "translateX(-20px)",
+              transition: "opacity 0.7s ease 0.1s, transform 0.7s ease 0.1s",
+            }}
+          >
+            <iframe
+              title="Cafe 1991 location on map — Amir Temur Avenue, Tashkent"
+              src="https://www.openstreetmap.org/export/embed.html?bbox=69.2600%2C41.2900%2C69.3100%2C41.3150&layer=mapnik&marker=41.2994%2C69.2817"
+              width="100%"
+              height="400"
+              style={{ border: "none", display: "block" }}
+              loading="lazy"
+              allowFullScreen
+            />
+          </div>
+
+          {/* Info cards */}
+          {INFO_CARDS.map((card, i) => (
+            <InfoCard key={i} card={card} vis={vis} delay={0.15 + i * 0.09} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function InfoCard({
+  card,
+  vis,
+  delay,
+}: {
+  card: typeof INFO_CARDS[0]
+  vis: boolean
+  delay: number
+}) {
+  const [hov, setHov] = useState(false)
+
+  return (
+    <div
+      onMouseEnter={() => setHov(true)}
+      onMouseLeave={() => setHov(false)}
+      style={{
+        display: "flex",
+        alignItems: "flex-start",
+        gap: "16px",
+        padding: "24px 22px",
+        background: hov ? "#3D2B1F" : "#FAF7F2",
+        borderRadius: "2px",
+        cursor: "default",
+        opacity:   vis ? 1 : 0,
+        transform: vis ? "translateX(0)" : "translateX(14px)",
+        transition: `background 0.32s ease, opacity 0.6s ease ${delay}s, transform 0.6s ease ${delay}s`,
+      }}
+    >
+      <div
+        style={{
+          color: "#C4955A",
+          flexShrink: 0,
+          marginTop: "2px",
+          transition: "color 0.32s",
+        }}
+      >
+        {card.svg}
+      </div>
+      <div>
+        <p
+          style={{
+            fontFamily: "'Inter',sans-serif",
+            fontSize: "0.62rem",
+            letterSpacing: "0.28em",
+            textTransform: "uppercase",
+            color: "#C4955A",
+            marginBottom: "8px",
+            transition: "color 0.32s",
+          }}
+        >
+          {card.label}
+        </p>
+        <p
+          style={{
+            fontFamily: "'Inter',sans-serif",
+            fontSize: "0.88rem",
+            color: hov ? "rgba(250,247,242,0.82)" : "#1C110A",
+            lineHeight: 1.65,
+            whiteSpace: "pre-line",
+            transition: "color 0.32s",
+          }}
+        >
+          {card.value}
+        </p>
+      </div>
+    </div>
+  )
+}
+</body>

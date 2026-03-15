@@ -1,0 +1,366 @@
+<!DOCTYPE html><html><head><meta charset='utf-8'><title>Converted document</title></head><body>"use client"
+
+import { useState } from "react"
+
+const QUICK_LINKS = [
+  { label: "Home",        id: "home" },
+  { label: "About",       id: "about" },
+  { label: "Menu",        id: "menu" },
+  { label: "Gallery",     id: "gallery" },
+  { label: "Reservation", id: "reservation" },
+  { label: "Contact",     id: "contact" },
+]
+
+const SOCIALS = [
+  {
+    label: "Instagram",
+    href: "https://instagram.com/cafe1991tashkent",
+    svg: (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <rect x="2" y="2" width="20" height="20" rx="5" />
+        <circle cx="12" cy="12" r="5" />
+        <circle cx="17.5" cy="6.5" r="0.6" fill="currentColor" stroke="none" />
+      </svg>
+    ),
+  },
+  {
+    label: "Facebook",
+    href: "https://facebook.com/cafe1991tashkent",
+    svg: (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z" />
+      </svg>
+    ),
+  },
+  {
+    label: "Telegram",
+    href: "https://t.me/cafe1991tashkent",
+    svg: (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="M22 2L11 13" /><path d="M22 2L15 22l-4-9-9-4 20-7z" />
+      </svg>
+    ),
+  },
+]
+
+function scrollTo(id: string) {
+  document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })
+}
+
+export default function Footer() {
+  const [email,  setEmail]  = useState("")
+  const [subbed, setSubbed] = useState(false)
+  const year = new Date().getFullYear()
+
+  return (
+    <footer style={{ background: "#0E0906" }}>
+
+      {/* ─── CTA Strip ─── */}
+      <div style={{ borderBottom: "1px solid rgba(196,149,90,0.1)" }}>
+        <div
+          style={{
+            maxWidth: "1280px",
+            margin: "0 auto",
+            padding: "3.5rem 2.5rem",
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "2rem",
+          }}
+        >
+          <div>
+            <p
+              style={{
+                fontFamily: "'Playfair Display',serif",
+                fontSize: "clamp(1.4rem,3vw,2rem)",
+                fontWeight: 700,
+                color: "#FAF7F2",
+                lineHeight: 1.2,
+                textWrap: "balance",
+              }}
+            >
+              Ready for an unforgettable experience?
+            </p>
+            <p style={{ fontFamily: "'Inter',sans-serif", fontSize: "0.88rem", color: "rgba(196,149,90,0.6)", marginTop: "6px" }}>
+              Reserve your table at Cafe 1991 today.
+            </p>
+          </div>
+          <BookNowBtn onClick={() => scrollTo("reservation")} />
+        </div>
+      </div>
+
+      {/* ─── Main grid ─── */}
+      <div
+        style={{
+          maxWidth: "1280px",
+          margin: "0 auto",
+          padding: "5rem 2.5rem",
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
+          gap: "clamp(2rem,4vw,3rem)",
+        }}
+      >
+        {/* Brand col */}
+        <div style={{ minWidth: "200px" }}>
+          <button
+            onClick={() => scrollTo("home")}
+            style={{ display: "flex", flexDirection: "column", background: "none", border: "none", cursor: "pointer", padding: 0, marginBottom: "16px" }}
+          >
+            <span style={{ fontFamily: "'Playfair Display',serif", fontSize: "1.4rem", fontWeight: 700, letterSpacing: "0.15em", textTransform: "uppercase", color: "#FAF7F2" }}>
+              Cafe 1991
+            </span>
+            <span style={{ fontFamily: "'Inter',sans-serif", fontSize: "0.6rem", letterSpacing: "0.32em", textTransform: "uppercase", color: "#C4955A", marginTop: "3px" }}>
+              Tashkent
+            </span>
+          </button>
+          <p style={{ fontFamily: "'Inter',sans-serif", fontSize: "0.85rem", color: "rgba(250,247,242,0.38)", lineHeight: 1.7, maxWidth: "220px", marginBottom: "24px" }}>
+            A warm corner in Tashkent where great coffee meets honest food and good company since 1991.
+          </p>
+          {/* Socials */}
+          <div style={{ display: "flex", gap: "10px" }}>
+            {SOCIALS.map(s => (
+              <SocialIcon key={s.label} label={s.label} href={s.href} svg={s.svg} />
+            ))}
+          </div>
+        </div>
+
+        {/* Quick links */}
+        <div>
+          <p style={{ fontFamily: "'Inter',sans-serif", fontSize: "0.6rem", letterSpacing: "0.32em", textTransform: "uppercase", color: "#C4955A", marginBottom: "20px" }}>
+            Quick Links
+          </p>
+          <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: "10px" }}>
+            {QUICK_LINKS.map(l => (
+              <li key={l.id}>
+                <FooterLink label={l.label} onClick={() => scrollTo(l.id)} />
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Contact */}
+        <div>
+          <p style={{ fontFamily: "'Inter',sans-serif", fontSize: "0.6rem", letterSpacing: "0.32em", textTransform: "uppercase", color: "#C4955A", marginBottom: "20px" }}>
+            Contact
+          </p>
+          {[
+            "Amir Temur Avenue, 17\nTashkent, Uzbekistan",
+            "+998 71 123 45 67\n+998 90 987 65 43",
+            "Mon–Fri  08:00 – 22:00\nSat–Sun  09:00 – 23:00",
+          ].map((txt, i) => (
+            <p
+              key={i}
+              style={{
+                fontFamily: "'Inter',sans-serif",
+                fontSize: "0.85rem",
+                color: "rgba(250,247,242,0.4)",
+                lineHeight: 1.65,
+                whiteSpace: "pre-line",
+                marginBottom: "14px",
+              }}
+            >
+              {txt}
+            </p>
+          ))}
+        </div>
+
+        {/* Newsletter */}
+        <div>
+          <p style={{ fontFamily: "'Inter',sans-serif", fontSize: "0.6rem", letterSpacing: "0.32em", textTransform: "uppercase", color: "#C4955A", marginBottom: "20px" }}>
+            Stay Updated
+          </p>
+          <p style={{ fontFamily: "'Inter',sans-serif", fontSize: "0.85rem", color: "rgba(250,247,242,0.4)", lineHeight: 1.65, marginBottom: "16px" }}>
+            Specials, events, and seasonal menus — delivered to your inbox.
+          </p>
+          {subbed ? (
+            <p style={{ fontFamily: "'Inter',sans-serif", fontSize: "0.85rem", color: "#C4955A" }}>
+              Thank you for subscribing!
+            </p>
+          ) : (
+            <form
+              onSubmit={e => { e.preventDefault(); setSubbed(true) }}
+              style={{ display: "flex", flexDirection: "column", gap: "10px" }}
+            >
+              <NewsletterInput email={email} setEmail={setEmail} />
+              <SubscribeBtn />
+            </form>
+          )}
+        </div>
+      </div>
+
+      {/* ─── Bottom bar ─── */}
+      <div style={{ borderTop: "1px solid rgba(255,255,255,0.05)" }}>
+        <div
+          style={{
+            maxWidth: "1280px",
+            margin: "0 auto",
+            padding: "1.25rem 2.5rem",
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "8px",
+          }}
+        >
+          <p style={{ fontFamily: "'Inter',sans-serif", fontSize: "0.72rem", color: "rgba(250,247,242,0.22)" }}>
+            &copy; {year} Cafe 1991 Tashkent. All rights reserved.
+          </p>
+          <p style={{ fontFamily: "'Inter',sans-serif", fontSize: "0.72rem", color: "rgba(196,149,90,0.22)" }}>
+            Crafted with care in Tashkent
+          </p>
+        </div>
+      </div>
+    </footer>
+  )
+}
+
+/* ── Sub-components ── */
+
+function BookNowBtn({ onClick }: { onClick: () => void }) {
+  const [hov, setHov] = useState(false)
+  return (
+    <button
+      onClick={onClick}
+      onMouseEnter={() => setHov(true)}
+      onMouseLeave={() => setHov(false)}
+      style={{
+        flexShrink: 0,
+        padding: "14px 32px",
+        background: hov ? "#D4A857" : "#C4955A",
+        color: "#FAF7F2",
+        fontFamily: "'Inter',sans-serif",
+        fontSize: "0.68rem",
+        letterSpacing: "0.22em",
+        textTransform: "uppercase",
+        fontWeight: 600,
+        border: "none",
+        borderRadius: "2px",
+        cursor: "pointer",
+        transition: "background 0.28s, transform 0.2s",
+        transform: hov ? "scale(1.04)" : "scale(1)",
+      }}
+    >
+      Book a Table
+    </button>
+  )
+}
+
+function FooterLink({ label, onClick }: { label: string; onClick: () => void }) {
+  const [hov, setHov] = useState(false)
+  return (
+    <button
+      onClick={onClick}
+      onMouseEnter={() => setHov(true)}
+      onMouseLeave={() => setHov(false)}
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: hov ? "12px" : "0px",
+        fontFamily: "'Inter',sans-serif",
+        fontSize: "0.85rem",
+        color: hov ? "#C4955A" : "rgba(250,247,242,0.45)",
+        background: "none",
+        border: "none",
+        cursor: "pointer",
+        padding: 0,
+        transition: "color 0.25s, gap 0.25s",
+      }}
+    >
+      <span
+        style={{
+          display: "inline-block",
+          height: "1px",
+          width: hov ? "14px" : "0px",
+          background: "#C4955A",
+          transition: "width 0.25s",
+          flexShrink: 0,
+        }}
+      />
+      {label}
+    </button>
+  )
+}
+
+function SocialIcon({ label, href, svg }: { label: string; href: string; svg: React.ReactNode }) {
+  const [hov, setHov] = useState(false)
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={label}
+      onMouseEnter={() => setHov(true)}
+      onMouseLeave={() => setHov(false)}
+      style={{
+        width: "36px",
+        height: "36px",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        border: `1px solid ${hov ? "#C4955A" : "rgba(255,255,255,0.1)"}`,
+        borderRadius: "2px",
+        color: hov ? "#C4955A" : "rgba(255,255,255,0.4)",
+        textDecoration: "none",
+        transition: "border-color 0.25s, color 0.25s, transform 0.2s",
+        transform: hov ? "scale(1.1)" : "scale(1)",
+      }}
+    >
+      {svg}
+    </a>
+  )
+}
+
+function NewsletterInput({ email, setEmail }: { email: string; setEmail: (v: string) => void }) {
+  const [focus, setFocus] = useState(false)
+  return (
+    <input
+      type="email"
+      required
+      value={email}
+      onChange={e => setEmail(e.target.value)}
+      placeholder="Your email address"
+      onFocus={() => setFocus(true)}
+      onBlur={() => setFocus(false)}
+      style={{
+        background: "transparent",
+        border: `1px solid ${focus ? "rgba(196,149,90,0.55)" : "rgba(196,149,90,0.18)"}`,
+        padding: "12px 14px",
+        color: "rgba(250,247,242,0.75)",
+        fontSize: "0.85rem",
+        fontFamily: "'Inter',sans-serif",
+        outline: "none",
+        borderRadius: "2px",
+        transition: "border-color 0.25s",
+      }}
+    />
+  )
+}
+
+function SubscribeBtn() {
+  const [hov, setHov] = useState(false)
+  return (
+    <button
+      type="submit"
+      onMouseEnter={() => setHov(true)}
+      onMouseLeave={() => setHov(false)}
+      style={{
+        padding: "12px",
+        background: hov ? "#C4955A" : "#3D2B1F",
+        color: "#FAF7F2",
+        fontFamily: "'Inter',sans-serif",
+        fontSize: "0.65rem",
+        letterSpacing: "0.22em",
+        textTransform: "uppercase",
+        fontWeight: 600,
+        border: "none",
+        borderRadius: "2px",
+        cursor: "pointer",
+        transition: "background 0.25s",
+      }}
+    >
+      Subscribe
+    </button>
+  )
+}
+</body>

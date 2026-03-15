@@ -1,0 +1,323 @@
+<!DOCTYPE html><html><head><meta charset='utf-8'><title>Converted document</title></head><body>"use client"
+
+import { useState, useEffect, useRef, useCallback } from "react"
+
+function useReveal() {
+  const ref  = useRef<HTMLDivElement>(null)
+  const [vis, setVis] = useState(false)
+  useEffect(() => {
+    const el = ref.current; if (!el) return
+    const obs = new IntersectionObserver(
+      ([e]) => { if (e.isIntersecting) { setVis(true); obs.disconnect() } },
+      { threshold: 0.06 }
+    )
+    obs.observe(el)
+    return () => obs.disconnect()
+  }, [])
+  return { ref, vis }
+}
+
+const ITEMS = [
+  {
+    src: "https://placehold.co/700x500?text=Artisan+latte+art+heart+in+white+ceramic+cup+warm+wooden+cafe+table",
+    alt: "Artisan latte art heart pattern in a white ceramic cup on a warm wooden cafe table",
+    label: "Signature Latte",
+    col: 1, row: 1,
+  },
+  {
+    src: "https://placehold.co/700x900?text=Elegant+cafe+interior+warm+candlelight+exposed+brick+vintage+art+cozy+dining",
+    alt: "Elegant cafe interior with warm candlelight, exposed brick and vintage framed art",
+    label: "Our Dining Room",
+    col: 1, row: 2,
+  },
+  {
+    src: "https://placehold.co/700x500?text=Golden+pancake+stack+maple+syrup+fresh+berries+powdered+sugar",
+    alt: "Golden pancake stack drizzled with maple syrup and topped with fresh berries",
+    label: "Pancake Stack",
+    col: 1, row: 1,
+  },
+  {
+    src: "https://placehold.co/1200x500?text=Cozy+reading+nook+leather+chairs+bookshelves+warm+afternoon+sunlight",
+    alt: "Cozy reading nook with leather armchairs, bookshelves and warm afternoon sunlight",
+    label: "Reading Nook",
+    col: 2, row: 1,
+  },
+  {
+    src: "https://placehold.co/700x500?text=Dark+chocolate+fondant+molten+centre+vanilla+ice+cream+cocoa+dusting",
+    alt: "Dark chocolate fondant with molten centre, vanilla ice cream and cocoa dusting",
+    label: "Chocolate Fondant",
+    col: 1, row: 1,
+  },
+  {
+    src: "https://placehold.co/700x500?text=Barista+pouring+milk+espresso+La+Marzocco+machine+steam+coffee+craft",
+    alt: "Barista pouring steamed milk into espresso on a professional La Marzocco machine",
+    label: "Coffee Craft",
+    col: 1, row: 1,
+  },
+  {
+    src: "https://placehold.co/700x500?text=Avocado+toast+poached+egg+microgreens+cherry+tomatoes+sourdough",
+    alt: "Avocado toast with poached egg, microgreens and cherry tomatoes on rustic sourdough",
+    label: "Avocado Toast",
+    col: 1, row: 1,
+  },
+]
+
+type Item = typeof ITEMS[number]
+
+export default function Gallery() {
+  const { ref, vis } = useReveal()
+  const [lb, setLb]  = useState<Item | null>(null)
+
+  const close = useCallback(() => setLb(null), [])
+
+  useEffect(() => {
+    if (!lb) return
+    const fn = (e: KeyboardEvent) => { if (e.key === "Escape") close() }
+    window.addEventListener("keydown", fn)
+    document.body.style.overflow = "hidden"
+    return () => {
+      window.removeEventListener("keydown", fn)
+      document.body.style.overflow = ""
+    }
+  }, [lb, close])
+
+  return (
+    <section id="gallery" style={{ background: "#FAF7F2", padding: "7rem 0" }}>
+      <div style={{ maxWidth: "1280px", margin: "0 auto", padding: "0 2.5rem" }}>
+
+        {/* Header */}
+        <div
+          ref={ref}
+          style={{
+            textAlign: "center",
+            marginBottom: "56px",
+            opacity:   vis ? 1 : 0,
+            transform: vis ? "translateY(0)" : "translateY(22px)",
+            transition: "opacity 0.7s ease, transform 0.7s ease",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "14px", marginBottom: "14px" }}>
+            <div style={{ height: "1px", width: "40px", background: "#C4955A" }} />
+            <span style={{ fontFamily: "'Inter',sans-serif", fontSize: "0.65rem", letterSpacing: "0.32em", textTransform: "uppercase", color: "#C4955A" }}>
+              A Glimpse Inside
+            </span>
+            <div style={{ height: "1px", width: "40px", background: "#C4955A" }} />
+          </div>
+          <h2 style={{ fontFamily: "'Playfair Display',serif", fontSize: "clamp(2rem,5vw,3.25rem)", fontWeight: 700, color: "#1C110A" }}>
+            Gallery
+          </h2>
+          <p style={{ fontFamily: "'Inter',sans-serif", fontSize: "0.9rem", color: "#7A5C45", marginTop: "10px", maxWidth: "360px", margin: "10px auto 0" }}>
+            Moments, flavours, and spaces that make Cafe 1991 feel like home.
+          </p>
+        </div>
+
+        {/* Masonry grid */}
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(3, 1fr)",
+            gridAutoRows: "220px",
+            gap: "10px",
+          }}
+        >
+          {ITEMS.map((item, i) => (
+            <GalleryItem
+              key={i}
+              item={item}
+              vis={vis}
+              delay={i * 0.07}
+              onClick={() => setLb(item)}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Lightbox */}
+      {lb && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={lb.label}
+          onClick={close}
+          className="anim-fade-in"
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 60,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "2rem",
+            background: "rgba(8,4,2,0.94)",
+            backdropFilter: "blur(14px)",
+            WebkitBackdropFilter: "blur(14px)",
+          }}
+        >
+          {/* Close */}
+          <button
+            onClick={close}
+            aria-label="Close lightbox"
+            style={{
+              position: "absolute",
+              top: "20px",
+              right: "20px",
+              width: "42px",
+              height: "42px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              border: "1px solid rgba(255,255,255,0.2)",
+              borderRadius: "50%",
+              color: "rgba(255,255,255,0.6)",
+              background: "none",
+              cursor: "pointer",
+              transition: "border-color 0.25s, color 0.25s",
+            }}
+            onMouseEnter={e => { const el = e.currentTarget; el.style.borderColor = "#C4955A"; el.style.color = "#C4955A" }}
+            onMouseLeave={e => { const el = e.currentTarget; el.style.borderColor = "rgba(255,255,255,0.2)"; el.style.color = "rgba(255,255,255,0.6)" }}
+          >
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+              <path d="M2 2l10 10M12 2L2 12" strokeLinecap="round" />
+            </svg>
+          </button>
+
+          {/* Image */}
+          <div
+            className="anim-scale-in"
+            onClick={e => e.stopPropagation()}
+            style={{ maxWidth: "900px", width: "100%" }}
+          >
+            <img
+              src={lb.src}
+              alt={lb.alt}
+              style={{ width: "100%", maxHeight: "80vh", objectFit: "contain", display: "block" }}
+            />
+            <div style={{ display: "flex", alignItems: "center", gap: "12px", justifyContent: "center", marginTop: "20px" }}>
+              <div style={{ height: "1px", width: "32px", background: "#C4955A" }} />
+              <p style={{ fontFamily: "'Inter',sans-serif", fontSize: "0.65rem", letterSpacing: "0.3em", textTransform: "uppercase", color: "rgba(196,149,90,0.75)" }}>
+                {lb.label}
+              </p>
+              <div style={{ height: "1px", width: "32px", background: "#C4955A" }} />
+            </div>
+          </div>
+        </div>
+      )}
+    </section>
+  )
+}
+
+function GalleryItem({
+  item,
+  vis,
+  delay,
+  onClick,
+}: {
+  item: Item
+  vis: boolean
+  delay: number
+  onClick: () => void
+}) {
+  const [hov, setHov] = useState(false)
+
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      aria-label={`View ${item.label}`}
+      onClick={onClick}
+      onKeyDown={e => e.key === "Enter" && onClick()}
+      onMouseEnter={() => setHov(true)}
+      onMouseLeave={() => setHov(false)}
+      style={{
+        gridColumn: `span ${item.col}`,
+        gridRow:    `span ${item.row}`,
+        position: "relative",
+        overflow: "hidden",
+        cursor: "pointer",
+        opacity:   vis ? 1 : 0,
+        transform: vis ? "scale(1)" : "scale(0.96)",
+        transition: `opacity 0.65s ease ${delay}s, transform 0.65s ease ${delay}s`,
+        borderRadius: "2px",
+      }}
+    >
+      {/* Image */}
+      <img
+        src={item.src}
+        alt={item.alt}
+        style={{
+          width: "100%",
+          height: "100%",
+          objectFit: "cover",
+          display: "block",
+          transition: "transform 0.65s ease",
+          transform: hov ? "scale(1.08)" : "scale(1)",
+        }}
+      />
+
+      {/* Dark overlay */}
+      <div
+        aria-hidden
+        style={{
+          position: "absolute",
+          inset: 0,
+          background: hov ? "rgba(14,9,6,0.58)" : "rgba(14,9,6,0)",
+          transition: "background 0.45s ease",
+        }}
+      />
+
+      {/* Zoom icon */}
+      <div
+        aria-hidden
+        style={{
+          position: "absolute",
+          inset: 0,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          opacity: hov ? 1 : 0,
+          transition: "opacity 0.38s ease",
+        }}
+      >
+        <div
+          style={{
+            width: "52px",
+            height: "52px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            border: "1.5px solid rgba(255,255,255,0.55)",
+            borderRadius: "50%",
+            transform: hov ? "scale(1)" : "scale(0.8)",
+            transition: "transform 0.38s ease",
+          }}
+        >
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <circle cx="9" cy="9" r="6" />
+            <path d="M16 16l-4.5-4.5" />
+            <path d="M7 9h4M9 7v4" />
+          </svg>
+        </div>
+      </div>
+
+      {/* Label slide-up */}
+      <div
+        aria-hidden
+        style={{
+          position: "absolute",
+          bottom: 0,
+          left: 0,
+          right: 0,
+          padding: "20px 22px",
+          transform: hov ? "translateY(0)" : "translateY(100%)",
+          transition: "transform 0.38s cubic-bezier(0.22,1,0.36,1)",
+        }}
+      >
+        <p style={{ fontFamily: "'Inter',sans-serif", fontSize: "0.68rem", letterSpacing: "0.22em", textTransform: "uppercase", color: "#FAF7F2", fontWeight: 500, margin: 0 }}>
+          {item.label}
+        </p>
+        <div style={{ height: "1px", width: "24px", background: "#C4955A", marginTop: "6px" }} />
+      </div>
+    </div>
+  )
+}
+</body>

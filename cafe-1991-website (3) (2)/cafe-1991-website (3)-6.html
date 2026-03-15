@@ -1,0 +1,265 @@
+<!DOCTYPE html><html><head><meta charset='utf-8'><title>Converted document</title></head><body>"use client"
+
+import { useState, useEffect, useRef } from "react"
+
+function useReveal() {
+  const ref  = useRef<HTMLDivElement>(null)
+  const [vis, setVis] = useState(false)
+  useEffect(() => {
+    const el = ref.current; if (!el) return
+    const obs = new IntersectionObserver(
+      ([e]) => { if (e.isIntersecting) { setVis(true); obs.disconnect() } },
+      { threshold: 0.08 }
+    )
+    obs.observe(el)
+    return () => obs.disconnect()
+  }, [])
+  return { ref, vis }
+}
+
+const MENU = {
+  Breakfast: [
+    { name: "Avocado Toast",   desc: "Sourdough, smashed avocado, cherry tomatoes, poached egg & microgreens",    price: "65,000 UZS" },
+    { name: "Eggs Benedict",   desc: "English muffin, Canadian bacon, two poached eggs & hollandaise sauce",       price: "78,000 UZS" },
+    { name: "Granola Bowl",    desc: "House-made granola, Greek yogurt, seasonal berries, honey & almond flakes",  price: "55,000 UZS" },
+    { name: "French Omelette", desc: "Three-egg omelette with herbs, mushrooms, cheddar & side salad",             price: "60,000 UZS" },
+    { name: "Pancake Stack",   desc: "Fluffy buttermilk pancakes, maple syrup, fresh berries & whipped cream",     price: "70,000 UZS" },
+  ],
+  "Main Dishes": [
+    { name: "Grilled Chicken",   desc: "Herb-marinated chicken breast, roasted vegetables, garlic mash & lemon butter", price: "120,000 UZS" },
+    { name: "Beef Tenderloin",   desc: "200g prime fillet, truffle jus, sautéed asparagus & pomme purée",               price: "185,000 UZS" },
+    { name: "Pasta Carbonara",   desc: "Al dente spaghetti, crispy pancetta, egg yolk, pecorino & black pepper",        price: "95,000 UZS" },
+    { name: "Salmon Fillet",     desc: "Pan-seared Atlantic salmon, dill cream, capers, cucumber & wild rice",          price: "145,000 UZS" },
+    { name: "Vegetable Risotto", desc: "Arborio rice, seasonal vegetables, parmesan, white wine & fresh herbs",         price: "90,000 UZS" },
+  ],
+  Desserts: [
+    { name: "Crème Brûlée",       desc: "Classic vanilla custard with caramelised sugar crust & seasonal berries",  price: "48,000 UZS" },
+    { name: "Chocolate Fondant",  desc: "Warm dark chocolate cake, molten centre, vanilla ice cream & caramel",     price: "55,000 UZS" },
+    { name: "Tiramisu",           desc: "Mascarpone cream, espresso-soaked ladyfingers, cocoa & amaretto",          price: "50,000 UZS" },
+    { name: "New York Cheesecake", desc: "Baked cheesecake on buttery graham base with fresh berry compote",        price: "52,000 UZS" },
+    { name: "Panna Cotta",        desc: "Silky vanilla cream, passionfruit coulis & fresh mint",                    price: "45,000 UZS" },
+  ],
+  Drinks: [
+    { name: "Signature Espresso", desc: "Double-shot house-blend, rich crema, served with sparkling water",         price: "25,000 UZS" },
+    { name: "Flat White",         desc: "Double espresso with velvety micro-foam milk — the perfect balance",        price: "32,000 UZS" },
+    { name: "Matcha Latte",       desc: "Ceremonial grade matcha, steamed oat milk, honey & vanilla",               price: "38,000 UZS" },
+    { name: "Fresh Lemonade",     desc: "Hand-squeezed lemons, mint, honey syrup & sparkling water",                price: "28,000 UZS" },
+    { name: "Cold Brew",          desc: "12-hour cold-steeped coffee over ice, with optional cream",                 price: "35,000 UZS" },
+  ],
+} as const
+
+type Cat = keyof typeof MENU
+const CATS = Object.keys(MENU) as Cat[]
+
+const TAB_ICONS: Record<Cat, React.ReactNode> = {
+  Breakfast: (
+    <svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <circle cx="7.5" cy="7.5" r="5.5" /><path d="M7.5 4.5v3l2 1.5" />
+    </svg>
+  ),
+  "Main Dishes": (
+    <svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M2 12h11M4 12V7a3.5 3.5 0 017 0v5" /><path d="M7.5 2v5" />
+    </svg>
+  ),
+  Desserts: (
+    <svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M3 11h9M5 11V8c0-1.4 1.1-2.5 2.5-2.5S10 6.6 10 8v3" /><path d="M7.5 5.5V3M6 4l1.5-2 1.5 2" />
+    </svg>
+  ),
+  Drinks: (
+    <svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M3.5 2h8l-1 6.5H4.5L3.5 2z" /><path d="M4.5 8.5l-1 4.5h8l-1-4.5" /><path d="M2 2h11" />
+    </svg>
+  ),
+}
+
+export default function Menu() {
+  const [active,  setActive]  = useState<Cat>("Breakfast")
+  const [animKey, setAnimKey] = useState(0)
+  const { ref, vis } = useReveal()
+
+  function switchTab(cat: Cat) {
+    if (cat === active) return
+    setActive(cat)
+    setAnimKey(k => k + 1)
+  }
+
+  return (
+    <section id="menu" style={{ background: "#F0E9DF", padding: "7rem 0" }}>
+      <div style={{ maxWidth: "1280px", margin: "0 auto", padding: "0 2.5rem" }}>
+
+        {/* Header */}
+        <div
+          ref={ref}
+          style={{
+            textAlign: "center",
+            marginBottom: "56px",
+            opacity:   vis ? 1 : 0,
+            transform: vis ? "translateY(0)" : "translateY(24px)",
+            transition: "opacity 0.7s ease, transform 0.7s ease",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "14px", marginBottom: "14px" }}>
+            <div style={{ height: "1px", width: "40px", background: "#C4955A" }} />
+            <span style={{ fontFamily: "'Inter',sans-serif", fontSize: "0.65rem", letterSpacing: "0.32em", textTransform: "uppercase", color: "#C4955A" }}>
+              What We Offer
+            </span>
+            <div style={{ height: "1px", width: "40px", background: "#C4955A" }} />
+          </div>
+          <h2 style={{ fontFamily: "'Playfair Display',serif", fontSize: "clamp(2rem,5vw,3.25rem)", fontWeight: 700, color: "#1C110A" }}>
+            Our Menu
+          </h2>
+          <p style={{ fontFamily: "'Inter',sans-serif", fontSize: "0.9rem", color: "#7A5C45", marginTop: "10px", maxWidth: "400px", margin: "10px auto 0" }}>
+            Crafted daily from the freshest local ingredients — a taste of Tashkent in every bite.
+          </p>
+        </div>
+
+        {/* Tabs */}
+        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "8px", marginBottom: "48px" }}>
+          {CATS.map(cat => (
+            <TabBtn key={cat} cat={cat} active={active === cat} icon={TAB_ICONS[cat]} onClick={() => switchTab(cat)} />
+          ))}
+        </div>
+
+        {/* Cards */}
+        <div
+          key={animKey}
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))",
+            gap: "1px",
+            background: "rgba(196,149,90,0.22)",
+          }}
+        >
+          {MENU[active].map((item, i) => (
+            <MenuCard key={item.name} item={item} index={i} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function TabBtn({ cat, active, icon, onClick }: { cat: string; active: boolean; icon: React.ReactNode; onClick: () => void }) {
+  const [hov, setHov] = useState(false)
+  return (
+    <button
+      onClick={onClick}
+      onMouseEnter={() => setHov(true)}
+      onMouseLeave={() => setHov(false)}
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: "8px",
+        padding: "10px 20px",
+        fontFamily: "'Inter',sans-serif",
+        fontSize: "0.65rem",
+        letterSpacing: "0.18em",
+        textTransform: "uppercase",
+        fontWeight: 500,
+        borderRadius: "2px",
+        cursor: "pointer",
+        transition: "all 0.28s",
+        background: active ? "#3D2B1F" : "transparent",
+        color: active ? "#FAF7F2" : hov ? "#3D2B1F" : "#4A3324",
+        border: active ? "1px solid #3D2B1F" : `1px solid ${hov ? "#3D2B1F" : "rgba(196,149,90,0.4)"}`,
+        boxShadow: active ? "0 4px 18px rgba(61,43,31,0.22)" : "none",
+        transform: hov && !active ? "scale(1.04)" : "scale(1)",
+      }}
+    >
+      <span style={{ color: "#C4955A" }}>{icon}</span>
+      {cat}
+    </button>
+  )
+}
+
+function MenuCard({ item, index }: { item: { name: string; desc: string; price: string }; index: number }) {
+  const [hov, setHov] = useState(false)
+  return (
+    <div
+      onMouseEnter={() => setHov(true)}
+      onMouseLeave={() => setHov(false)}
+      style={{
+        padding: "32px",
+        background: hov ? "#3D2B1F" : "#FAF7F2",
+        cursor: "default",
+        transition: "background 0.32s ease",
+        animationName: "fadeUp",
+        animationDuration: "0.52s",
+        animationDelay: `${index * 0.07}s`,
+        animationFillMode: "both",
+        animationTimingFunction: "cubic-bezier(0.22,1,0.36,1)",
+      }}
+    >
+      {/* Number */}
+      <p
+        style={{
+          fontFamily: "'Playfair Display',serif",
+          fontSize: "0.7rem",
+          color: hov ? "rgba(196,149,90,0.4)" : "rgba(196,149,90,0.5)",
+          marginBottom: "18px",
+          transition: "color 0.32s",
+        }}
+      >
+        {String(index + 1).padStart(2, "0")}
+      </p>
+
+      {/* Name + Price */}
+      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "12px", marginBottom: "12px" }}>
+        <h3
+          style={{
+            fontFamily: "'Playfair Display',serif",
+            fontSize: "1.1rem",
+            fontWeight: 700,
+            color: hov ? "#FAF7F2" : "#1C110A",
+            lineHeight: 1.25,
+            transition: "color 0.32s",
+            margin: 0,
+          }}
+        >
+          {item.name}
+        </h3>
+        <span
+          style={{
+            fontFamily: "'Inter',sans-serif",
+            fontSize: "0.82rem",
+            fontWeight: 600,
+            color: "#C4955A",
+            flexShrink: 0,
+            marginTop: "2px",
+            transition: "color 0.32s",
+          }}
+        >
+          {item.price}
+        </span>
+      </div>
+
+      {/* Divider */}
+      <div
+        style={{
+          height: "1px",
+          width: hov ? "56px" : "28px",
+          background: "rgba(196,149,90,0.45)",
+          marginBottom: "14px",
+          transition: "width 0.35s ease",
+        }}
+      />
+
+      {/* Desc */}
+      <p
+        style={{
+          fontFamily: "'Inter',sans-serif",
+          fontSize: "0.85rem",
+          lineHeight: 1.65,
+          color: hov ? "rgba(196,149,90,0.72)" : "#7A5C45",
+          transition: "color 0.32s",
+          margin: 0,
+        }}
+      >
+        {item.desc}
+      </p>
+    </div>
+  )
+}
+</body>

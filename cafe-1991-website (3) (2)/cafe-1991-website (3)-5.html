@@ -1,0 +1,232 @@
+<!DOCTYPE html><html><head><meta charset='utf-8'><title>Converted document</title></head><body>"use client"
+
+import { useEffect, useRef, useState } from "react"
+
+function useReveal(threshold = 0.14) {
+  const ref  = useRef<HTMLDivElement>(null)
+  const [vis, setVis] = useState(false)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const obs = new IntersectionObserver(
+      ([e]) => { if (e.isIntersecting) { setVis(true); obs.disconnect() } },
+      { threshold }
+    )
+    obs.observe(el)
+    return () => obs.disconnect()
+  }, [threshold])
+  return { ref, vis }
+}
+
+const highlights = [
+  {
+    svg: (
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="M10 2a6 6 0 000 12A6 6 0 0010 2z" />
+        <path d="M10 5v4l2.5 2.5" />
+        <path d="M4 14c0 3 2.5 4 6 4s6-1 6-4" />
+      </svg>
+    ),
+    title: "Fresh Ingredients",
+    desc: "We partner with local Uzbek farms to bring the freshest seasonal produce to your plate every day.",
+  },
+  {
+    svg: (
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <rect x="2" y="7" width="16" height="11" rx="1.5" />
+        <path d="M6 7V5a4 4 0 018 0v2" />
+        <path d="M10 12v2" />
+      </svg>
+    ),
+    title: "Cozy Atmosphere",
+    desc: "Warm lights, natural wood, and soft music create a space where time slows down and conversations flow.",
+  },
+  {
+    svg: (
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <circle cx="10" cy="7" r="3.5" />
+        <path d="M3 17c0-3.5 3.1-6.3 7-6.3s7 2.8 7 6.3" />
+      </svg>
+    ),
+    title: "Friendly Service",
+    desc: "Our team treats every guest like family — welcoming, attentive, and always ready with a warm smile.",
+  },
+]
+
+export default function About() {
+  const left  = useReveal()
+  const right = useReveal()
+
+  return (
+    <section
+      id="about"
+      style={{ background: "#FAF7F2", padding: "7rem 0" }}
+    >
+      <div
+        style={{
+          maxWidth: "1280px",
+          margin: "0 auto",
+          padding: "0 2.5rem",
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+          gap: "clamp(3rem, 7vw, 7rem)",
+          alignItems: "center",
+        }}
+      >
+        {/* ── Left: image ── */}
+        <div
+          ref={left.ref}
+          style={{
+            position: "relative",
+            opacity:   left.vis ? 1 : 0,
+            transform: left.vis ? "translateX(0)" : "translateX(-36px)",
+            transition: "opacity 0.75s ease, transform 0.75s ease",
+          }}
+        >
+          {/* Decorative offset border */}
+          <div
+            aria-hidden
+            style={{
+              position: "absolute",
+              bottom: "-18px",
+              right: "-18px",
+              width: "100%",
+              height: "100%",
+              border: "1px solid rgba(196,149,90,0.28)",
+              borderRadius: "2px",
+              zIndex: 0,
+              pointerEvents: "none",
+            }}
+          />
+          {/* Photo */}
+          <div style={{ position: "relative", zIndex: 1, overflow: "hidden", borderRadius: "2px" }}>
+            <img
+              src="https://placehold.co/640x780?text=Warm+cafe+interior+golden+lighting+wooden+tables+vintage+decor+cozy+atmosphere"
+              alt="Warm cafe interior with golden lighting and wooden tables"
+              style={{ width: "100%", height: "auto", display: "block" }}
+            />
+          </div>
+          {/* Year badge */}
+          <div
+            style={{
+              position: "absolute",
+              bottom: "-24px",
+              left: "24px",
+              zIndex: 2,
+              background: "#3D2B1F",
+              padding: "16px 24px",
+            }}
+          >
+            <p style={{ fontFamily: "'Playfair Display',serif", fontSize: "2rem", fontWeight: 700, color: "#FAF7F2", lineHeight: 1, margin: 0 }}>1991</p>
+            <p style={{ fontFamily: "'Inter',sans-serif", fontSize: "0.6rem", letterSpacing: "0.3em", textTransform: "uppercase", color: "#C4955A", margin: "4px 0 0" }}>Founded</p>
+          </div>
+        </div>
+
+        {/* ── Right: text ── */}
+        <div
+          ref={right.ref}
+          style={{
+            paddingTop: "clamp(2rem, 4vw, 0px)",
+            opacity:   right.vis ? 1 : 0,
+            transform: right.vis ? "translateX(0)" : "translateX(32px)",
+            transition: "opacity 0.75s ease, transform 0.75s ease",
+          }}
+        >
+          {/* Label */}
+          <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "20px" }}>
+            <div style={{ height: "1px", width: "32px", background: "#C4955A" }} />
+            <span style={{ fontFamily: "'Inter',sans-serif", fontSize: "0.65rem", letterSpacing: "0.32em", textTransform: "uppercase", color: "#C4955A" }}>
+              Our Story
+            </span>
+          </div>
+
+          <h2 style={{ fontFamily: "'Playfair Display',serif", fontSize: "clamp(2rem, 4.5vw, 3.25rem)", fontWeight: 700, color: "#1C110A", lineHeight: 1.15, marginBottom: "24px", textWrap: "balance" }}>
+            A Place Where Every<br />Moment Matters
+          </h2>
+
+          <p style={{ fontFamily: "'Inter',sans-serif", fontSize: "0.95rem", color: "#4A3324", lineHeight: 1.75, marginBottom: "16px" }}>
+            Born in the heart of Tashkent in 1991, Cafe 1991 was founded with a simple dream — to create a warm haven where neighbours become friends and every meal becomes a cherished memory.
+          </p>
+          <p style={{ fontFamily: "'Inter',sans-serif", fontSize: "0.95rem", color: "#4A3324", lineHeight: 1.75, marginBottom: "44px" }}>
+            Through three decades we have stayed true to our roots: exceptional coffee, honest food crafted from the finest seasonal ingredients, and a team that genuinely cares about every guest who walks through our door.
+          </p>
+
+          {/* Highlights */}
+          <div style={{ display: "flex", flexDirection: "column", gap: "24px", marginBottom: "44px" }}>
+            {highlights.map((h, i) => (
+              <div
+                key={i}
+                style={{
+                  display: "flex",
+                  alignItems: "flex-start",
+                  gap: "16px",
+                  opacity:   right.vis ? 1 : 0,
+                  transform: right.vis ? "translateY(0)" : "translateY(16px)",
+                  transition: `opacity 0.55s ease ${0.2 + i * 0.12}s, transform 0.55s ease ${0.2 + i * 0.12}s`,
+                }}
+              >
+                <div
+                  style={{
+                    width: "42px",
+                    height: "42px",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    border: "1px solid rgba(196,149,90,0.5)",
+                    color: "#C4955A",
+                    flexShrink: 0,
+                    transition: "transform 0.3s",
+                  }}
+                  onMouseEnter={e => { (e.currentTarget as HTMLElement).style.transform = "scale(1.1)" }}
+                  onMouseLeave={e => { (e.currentTarget as HTMLElement).style.transform = "scale(1)" }}
+                >
+                  {h.svg}
+                </div>
+                <div>
+                  <p style={{ fontFamily: "'Inter',sans-serif", fontSize: "0.85rem", fontWeight: 600, color: "#1C110A", marginBottom: "4px" }}>{h.title}</p>
+                  <p style={{ fontFamily: "'Inter',sans-serif", fontSize: "0.85rem", color: "#7A5C45", lineHeight: 1.65 }}>{h.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* CTA */}
+          <ReserveLink />
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function ReserveLink() {
+  const [hov, setHov] = useState(false)
+  return (
+    <button
+      onClick={() => document.getElementById("reservation")?.scrollIntoView({ behavior: "smooth" })}
+      onMouseEnter={() => setHov(true)}
+      onMouseLeave={() => setHov(false)}
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: hov ? "16px" : "12px",
+        background: "none",
+        border: "none",
+        cursor: "pointer",
+        color: "#C4955A",
+        fontFamily: "'Inter',sans-serif",
+        fontSize: "0.68rem",
+        letterSpacing: "0.2em",
+        textTransform: "uppercase",
+        fontWeight: 600,
+        padding: 0,
+        transition: "gap 0.3s",
+      }}
+    >
+      <span style={{ borderBottom: "1px solid #C4955A", paddingBottom: "2px" }}>Reserve a Table</span>
+      <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden>
+        <path d="M2 6.5h9M8 3l3.5 3.5L8 10" stroke="#C4955A" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </button>
+  )
+}
+</body>

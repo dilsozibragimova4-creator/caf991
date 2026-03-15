@@ -1,0 +1,31 @@
+<html lang="en" classname="{`${playfair.variable}" ${inter.variable}`}=""><head></head><body classname="antialiased">import type { Metadata } from 'next'
+import { Playfair_Display, Inter } from 'next/font/google'
+import './globals.css'
+
+const playfair = Playfair_Display({
+  subsets: ['latin'],
+  variable: '--font-playfair',
+  display: 'swap',
+  weight: ['400', '500', '600', '700', '800'],
+})
+
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-inter',
+  display: 'swap',
+})
+
+export const metadata: Metadata = {
+  title: 'Cafe 1991 — Tashkent',
+  description: 'Enjoy delicious food and a cozy atmosphere in the heart of Tashkent at Cafe 1991. Est. 1991.',
+  keywords: 'cafe, restaurant, Tashkent, Uzbekistan, coffee, breakfast, dining, Cafe 1991',
+}
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    
+      {children}
+    
+  )
+}
+</body></html>
